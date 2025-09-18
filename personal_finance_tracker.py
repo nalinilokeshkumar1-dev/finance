@@ -373,5 +373,5 @@ def main():
     finance_chatbot_section()
 
 
-if _name_ == "_main_":
-    main(
+if _name_ == "_main_": main()
+
