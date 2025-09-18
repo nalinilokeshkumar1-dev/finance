@@ -3,12 +3,12 @@ import pandas as pd
 import numpy as np
 import datetime
 import random
-import plotly.graph_obj
+import plotly.graph_objects as go
 import google.generativeai as genai
 
+
+
 genai.configure(api_key=st.secrets["gemini"]["api_key"])
-
-
 # ---------- Helper Functions ----------
 def ai_categorize(description):
     mapping = {
@@ -45,7 +45,6 @@ def ai_categorize(description):
     ]
     return random.choice(categories)
 
-
 def ai_predict_expenses(df, months=12):
     now = pd.Timestamp.now()
     trend = []
@@ -57,7 +56,6 @@ def ai_predict_expenses(df, months=12):
         multiplier = 1 + 0.02 * i + np.random.uniform(-0.01, 0.02)
         trend.append(max(total * multiplier, 0))
     return trend
-
 
 # --------- Session State Setup ----------
 DEFAULT_BUDGET = {
@@ -106,7 +104,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-
 # --------- Home / Landing page ---------
 def home_page():
     st.markdown("""
@@ -122,11 +119,10 @@ def home_page():
         <div style="font-weight:bold; font-size:48px; margin-bottom:10px;">📊 Expense AI</div>
         <h1 style="font-size:48px; margin:10px 0;">Take control of your finances</h1>
         <p style="font-size:18px; color: #555;">Spend less time worrying about money. Use our AI-powered expense tracker app.</p>
-
+       
     </div>
     """, unsafe_allow_html=True)
     st.markdown("---")
-
 
 # --------- About Us section in Omnicard style ---------
 def about_us():
@@ -143,7 +139,7 @@ def about_us():
         align-items: stretch;
     }
     .about-card {
-        background: white;
+        background: black;
         border-radius: 18px;
         box-shadow: 0 4px 22px rgba(0,0,0,0.06);
         padding: 28px 24px 24px 24px;
@@ -178,11 +174,11 @@ def about_us():
         font-size: 22px;
         font-weight: 700;
         margin-bottom: 10px;
-        color: black;
+        color: white;
     }
     .card-desc {
         font-size: 16px;
-        color: black;
+        color: white;
         flex-grow: 1;
     }
 
@@ -203,18 +199,12 @@ def about_us():
 
     # Icons to use from Unicode emojis or fontawesome (can enhance with images too)
     cards = [
-        {"icon": "🚀", "title": "Our Mission",
-         "desc": "Empower individuals globally with AI-driven financial insights to manage money smarter."},
-        {"icon": "👩‍💻", "title": "The Team",
-         "desc": "A dedicated group of fintech experts, AI researchers, and software engineers passionate about innovation."},
-        {"icon": "🧠", "title": "Technology",
-         "desc": "Leveraging state-of-the-art AI, ML, and blockchain technologies for next-generation finance tools."},
-        {"icon": "🔒", "title": "Privacy Focus",
-         "desc": "User data is secured with the highest standards, ensuring privacy and transparency at all times."},
-        {"icon": "🌱", "title": "Sustainability",
-         "desc": "Committed to promoting sustainable financial habits and environmental responsibility."},
-        {"icon": "🤝", "title": "Community",
-         "desc": "Building strong partnerships with users and experts to continuously improve and innovate."},
+        {"icon": "🚀", "title": "Our Mission", "desc": "Empower individuals globally with AI-driven financial insights to manage money smarter."},
+        {"icon": "👩‍💻", "title": "The Team", "desc": "A dedicated group of fintech experts, AI researchers, and software engineers passionate about innovation."},
+        {"icon": "🧠", "title": "Technology", "desc": "Leveraging state-of-the-art AI, ML, and blockchain technologies for next-generation finance tools."},
+        {"icon": "🔒", "title": "Privacy Focus", "desc": "User data is secured with the highest standards, ensuring privacy and transparency at all times."},
+        {"icon": "🌱", "title": "Sustainability", "desc": "Committed to promoting sustainable financial habits and environmental responsibility."},
+        {"icon": "🤝", "title": "Community", "desc": "Building strong partnerships with users and experts to continuously improve and innovate."},
     ]
 
     st.markdown('<div class="about-grid">', unsafe_allow_html=True)
@@ -228,7 +218,6 @@ def about_us():
         """, unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
-
 # --------------------------- Finance Tracker Sections ---------------------------
 def user_profile_section():
     st.header("👤 User Profile & Settings")
@@ -236,9 +225,7 @@ def user_profile_section():
     goal = st.text_input("Your main goal (e.g. buy a house, invest, be carbon neutral)", value=st.session_state["goal"])
     enable_crypto = st.checkbox("Enable Crypto Tracking", value=st.session_state["enable_crypto"])
     track_sustainability = st.checkbox("Track Carbon Footprint", value=st.session_state["track_sustainability"])
-    st.session_state.update(
-        {"income": inc, "goal": goal, "enable_crypto": enable_crypto, "track_sustainability": track_sustainability})
-
+    st.session_state.update({"income": inc, "goal": goal, "enable_crypto": enable_crypto, "track_sustainability": track_sustainability})
 
 def add_expense_section():
     st.header("➕ Add New Expense")
@@ -247,8 +234,7 @@ def add_expense_section():
         desc = st.text_input("Description")
         amt = st.number_input("Amount ($)", min_value=0.0, format="%.2f")
         auto_cat = st.checkbox("AI Categorize Expense", value=True)
-        category = ai_categorize(desc) if auto_cat and desc else st.selectbox("Select Category",
-                                                                              list(st.session_state["budget"].keys()))
+        category = ai_categorize(desc) if auto_cat and desc else st.selectbox("Select Category", list(st.session_state["budget"].keys()))
         submitted = st.form_submit_button("Add Expense")
         if submitted:
             if not desc:
@@ -259,21 +245,17 @@ def add_expense_section():
                 st.stop()
             cat = category if not (auto_cat and desc) else ai_categorize(desc)
             new_row = {"Date": date, "Category": cat, "Description": desc, "Amount": amt}
-            st.session_state["expenses"] = pd.concat([st.session_state["expenses"], pd.DataFrame([new_row])],
-                                                     ignore_index=True)
+            st.session_state["expenses"] = pd.concat([st.session_state["expenses"], pd.DataFrame([new_row])], ignore_index=True)
             st.success(f"Added '{desc}' under {cat}")
-
 
 def budget_adjustment_section():
     st.header("⚙️ Budget Adjustment")
     new_budget = {}
     for cat, val in st.session_state["budget"].items():
-        new_budget[cat] = st.number_input(f"{cat} Budget ($)", min_value=0.0, value=float(val), format="%.2f",
-                                          key=f"budget_{cat}")
+        new_budget[cat] = st.number_input(f"{cat} Budget ($)", min_value=0.0, value=float(val), format="%.2f", key=f"budget_{cat}")
     if st.button("Update Budget"):
         st.session_state["budget"] = new_budget
         st.success("Budget updated!")
-
 
 def expenses_filter_section():
     st.header("📄 Expenses History & Filter")
@@ -284,7 +266,7 @@ def expenses_filter_section():
     filt_expenses = expenses[
         (pd.to_datetime(expenses["Date"]) >= pd.to_datetime(start)) &
         (pd.to_datetime(expenses["Date"]) <= pd.to_datetime(end))
-        ]
+    ]
     if cat_filter != "All":
         filt_expenses = filt_expenses[filt_expenses["Category"] == cat_filter]
 
@@ -295,24 +277,20 @@ def expenses_filter_section():
         csv_data = filt_expenses.to_csv(index=False).encode()
         st.download_button("Download Filtered Data as CSV", data=csv_data, file_name="filtered_expenses.csv")
 
-
 def budget_vs_spent_section():
     st.header("📊 Budget vs Spending & Trends")
     expenses = st.session_state["expenses"]
     month = pd.Timestamp.now().month
     year = pd.Timestamp.now().year
-    this_month_exp = expenses[
-        (pd.to_datetime(expenses["Date"]).dt.month == month) & (pd.to_datetime(expenses["Date"]).dt.year == year)]
-    grouped = this_month_exp.groupby("Category")["Amount"].sum().reindex(st.session_state["budget"].keys(),
-                                                                         fill_value=0)
+    this_month_exp = expenses[(pd.to_datetime(expenses["Date"]).dt.month == month) & (pd.to_datetime(expenses["Date"]).dt.year == year)]
+    grouped = this_month_exp.groupby("Category")["Amount"].sum().reindex(st.session_state["budget"].keys(), fill_value=0)
     budget_vals = [st.session_state["budget"][cat] for cat in st.session_state["budget"].keys()]
     spent_vals = grouped.values
 
     fig = go.Figure(data=[
         go.Bar(name="Budget", x=list(st.session_state["budget"].keys()), y=budget_vals),
         go.Bar(name="Spent", x=list(st.session_state["budget"].keys()), y=spent_vals)
-    ], layout=go.Layout(barmode='group', title="Budget vs Spending This Month", xaxis_title="Category",
-                        yaxis_title="Amount ($)"))
+    ], layout=go.Layout(barmode='group', title="Budget vs Spending This Month", xaxis_title="Category", yaxis_title="Amount ($)"))
     st.plotly_chart(fig, use_container_width=True)
 
     # Trend Prediction
@@ -323,7 +301,6 @@ def budget_vs_spent_section():
         go.Scatter(x=months_line, y=pred_vals, mode='lines+markers', name='Predicted Expenses')
     ], layout=go.Layout(title='12-Month Expense Forecast', xaxis_title='Month', yaxis_title='Amount ($)'))
     st.plotly_chart(trend_fig, use_container_width=True)
-
 
 # Advanced futuristics and AI modules
 def advanced_features():
@@ -342,7 +319,6 @@ def advanced_features():
     - *Adaptive Bill Payments:* Smart scheduling and deferrals based on cash flow risk.
     """)
 
-
 def future_insights():
     st.header("🚀 The Future of Financial AI")
     st.markdown("""
@@ -355,8 +331,6 @@ def future_insights():
     - With seamless conversational AI at your side.
     """)
     st.caption("Your AI-powered financial companion for life, work, and beyond.")
-
-
 # ---------- Chatbot Section ----------
 def finance_chatbot_section():
     st.header("🤖 Gemini Finance Chatbot Assistant")
@@ -380,13 +354,9 @@ def finance_chatbot_section():
 
     for sender, msg in st.session_state["chat_log"]:
         if sender == "You":
-            st.markdown(f"<div style='background:black;padding:8px;border-radius:8px;'><b>You:</b> {msg}</div>",
-                        unsafe_allow_html=True)
+            st.markdown(f"<div style='background:black;padding:8px;border-radius:8px;'><b>You:</b> {msg}</div>", unsafe_allow_html=True)
         else:
-            st.markdown(f"<div style='background:black;padding:8px;border-radius:8px;'><b>AI:</b> {msg}</div>",
-                        unsafe_allow_html=True)
-
-
+            st.markdown(f"<div style='background:black;padding:8px;border-radius:8px;'><b>AI:</b> {msg}</div>", unsafe_allow_html=True)
 # ------------- Main Function -------------
 def main():
     st.set_page_config(page_title="AI Expense Tracker & Budget Planner", layout="wide")
@@ -403,5 +373,5 @@ def main():
     finance_chatbot_section()
 
 
-if __name__ == "__main__":
-    main()
+if _name_ == "_main_":
+    main(
